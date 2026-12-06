@@ -84,6 +84,14 @@ nav a:nth-child(5){--c:#6741d9}nav a:nth-child(6){--c:#1864ab}
 nav a:nth-child(7){--c:#9d174d}
 .q input{width:auto;margin:0 8px 0 0;padding:0}.q{margin:10px 0}.q label{display:block;padding:6px 8px;border-radius:6px;cursor:pointer}.q .ok{background:#2b8a3e;color:#fff}.q .no{background:#c92a2a;color:#fff}
 #start,#submit{background:#9d174d;color:#fff;border-color:#9d174d}
+.beta{margin:12px 0 0;padding:8px 12px;border:1px solid var(--accent);border-radius:8px;background:var(--card);font-size:.9rem}
+.deco{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.deco button[aria-pressed="true"]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#scene{display:block;width:100%;height:auto;aspect-ratio:12/5;margin-top:10px;border:0;border-radius:14px}
+#fall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+#fall i{position:absolute;top:-20px;width:12px;height:10px;border-radius:70% 0 70% 0;opacity:.75;animation:drop linear infinite}
+@keyframes drop{to{transform:translate(60px,110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){#fall{display:none}}
 #splash{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;cursor:pointer;animation:bye .6s ease 3s forwards}
 #splash svg{width:200px;border:0;background:none;animation:bloom 1.4s ease both}
 #splash b{font-size:2rem;color:var(--accent)}
@@ -104,6 +112,11 @@ nav a:nth-child(7){--c:#9d174d}
 <header><div class="flags">
 <svg viewBox="0 0 30 18" role="img" aria-label="বাংলাদেশের পতাকা"><rect width="30" height="18" fill="#006a4e"/><circle cx="13.5" cy="9" r="6" fill="#f42a41"/></svg>
 <svg viewBox="0 0 27 18" role="img" aria-label="জাপানের পতাকা"><rect width="27" height="18" fill="#fff"/><circle cx="13.5" cy="9" r="5.4" fill="#bc002d"/></svg></div><h1>ঘরে বসে জাপানিজ শিখি</h1><div class="muted">JLPT N5 · নির্মাতা: <b>Sayem Sheikh</b></div></header>
+<div class="deco" role="group" aria-label="থিম ও সুর"><button data-t="sakura">🌸 সাকুরা</button><button data-t="fuji">🗻 ফুজি</button><button data-t="momiji">🍁 শরৎ</button><button data-t="night">🌙 রাত</button><button id="music" aria-pressed="false">♪ সুর চালু করুন</button></div>
+<svg id="scene" viewBox="0 0 360 150" role="img" aria-label="জাপানের দৃশ্য"></svg><div id="fall" aria-hidden="true"></div>
+
+<p class="beta">⚠️ পরীক্ষামূলক সংস্করণ। ভুল থাকতে পারে, তাই বই বা শিক্ষকের সাথে মিলিয়ে নিন। ভুল পেলে স্ক্রিনশটসহ Sayem Sheikh-কে জানান।</p>
+
 <nav hidden><a href="#home">হোম</a><a href="#kana">কানা</a><a href="#kanji">কাঞ্জি</a><a href="#vocabulary">শব্দভাণ্ডার</a><a href="#grammar">গ্রামার</a><a href="#quiz">কুইজ</a><a href="#test">মক টেস্ট</a></nav>
 <section id="s-home">
 <h2>কী শিখতে চান?</h2><div class="menu">
@@ -1169,6 +1182,26 @@ $('start').onclick=()=>{clearInterval(timer);
 $('submit').onclick=finish;
 addEventListener('hashchange',route);words();show(0);route();
 setTimeout(()=>{$('splash').hidden=true;},3600);
+
+// themes: sky top, sky bottom, sun, mountain, ground, falling colour
+const TH={sakura:['#bfe3ff','#ffe3ee','#ff8fab','#7d8fc4','#8fc47a','#ff9ebb'],fuji:['#5fb2f0','#d9f1ff','#fff3b0','#3f5f9e','#4c9a6a',''],momiji:['#ffb76b','#ffe8c2','#e8512f','#8a5a6e','#b5762f','#e8622c'],night:['#0b1445','#3b2a6b','#fdf3c0','#26305f','#16213f','#fff2a8']};
+function theme(n){if(!TH[n])n='sakura';const [a,b,sun,mt,gr,fl]=TH[n];
+  let tree='';if(n!=='fuji')for(const [x,y,r] of [[18,58,22],[46,46,26],[70,66,18],[34,72,20]])tree+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${n==='night'?'#4a3d72':fl}"/>`;
+  $('scene').innerHTML=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="360" height="150" fill="url(#sky)"/><circle cx="290" cy="36" r="20" fill="${sun}"/><path d="M80 128L165 38Q180 30 195 38L280 128Z" fill="${mt}"/><path d="M143 61L165 38Q180 30 195 38L217 61L204 55L192 66L180 54L167 67L156 55Z" fill="#fff"/><rect y="122" width="360" height="28" fill="${gr}"/><g fill="#d9381e"><rect x="292" y="86" width="6" height="52"/><rect x="332" y="86" width="6" height="52"/><path d="M278 78Q315 88 352 78L350 88Q315 96 280 88Z"/><rect x="286" y="98" width="58" height="5"/></g>${n==='fuji'?'':'<rect x="38" y="70" width="8" height="66" fill="#6b4a36"/>'}${tree}`;
+  const f=$('fall');f.replaceChildren();if(fl)for(let i=0;i<14;i++){const p=document.createElement('i');p.style.cssText=`left:${Math.random()*100}%;background:${fl};animation-duration:${7+Math.random()*7}s;animation-delay:${-Math.random()*12}s`;f.append(p)}
+  document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===n));
+  try{localStorage.setItem('theme-jp',n)}catch(e){}}
+document.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>theme(x.dataset.t));
+let saved;try{saved=localStorage.getItem('theme-jp')}catch(e){}theme(saved);
+// original koto-like tune on a Japanese pentatonic scale, generated in the browser
+let ac,loop,beat=0;
+const TUNE=[69,0,70,74,76,0,74,70,69,0,65,64,69,0,0,0,76,77,76,74,70,0,74,76,74,70,69,65,64,0,0,0];
+function pluck(m,v){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5)}
+$('music').onclick=()=>{const b=$('music');
+  if(loop){clearInterval(loop);loop=null;b.textContent='♪ সুর চালু করুন';b.setAttribute('aria-pressed','false');return}
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  loop=setInterval(()=>{if(TUNE[beat%32])pluck(TUNE[beat%32],.12);if(beat%8===0)pluck(45,.08);beat++},420);
+  b.textContent='■ সুর বন্ধ করুন';b.setAttribute('aria-pressed','true')};
 </script>
 
 </body>
